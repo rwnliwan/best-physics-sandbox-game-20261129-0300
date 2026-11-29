@@ -121,10 +121,19 @@ function listRefusals(outDir: string): string[] {
 }
 
 mkdirSync(outputDir, { recursive: true });
-cpSync(join(repoRoot, 'game'), join(outputDir, 'game'), { recursive: true });
+const gameSource = join(repoRoot, 'game');
+const shotsSource = join(repoRoot, 'screenshots');
+if (!isDirectory(gameSource)) {
+  console.error('main.ts: game/ is missing from the repository — nothing to hand in');
+  process.exitCode = 1;
+} else {
+  cpSync(gameSource, join(outputDir, 'game'), { recursive: true });
+}
 mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
-if (existsSync(join(repoRoot, 'screenshots'))) {
-  cpSync(join(repoRoot, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
+if (existsSync(shotsSource)) {
+  cpSync(shotsSource, join(outputDir, 'screenshots'), { recursive: true });
+} else {
+  console.error('main.ts: screenshots/ is missing from the repository — the dossier will refuse the entry');
 }
 
 try {
